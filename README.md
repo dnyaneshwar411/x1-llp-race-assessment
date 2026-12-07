@@ -2,7 +2,7 @@
 
 A full-stack library app built with Supabase and plain HTML.
 
-Live link: https://x1-llp-race-assessment.vercel.app/
+Live link: https://x1-llp-race-assessment-web.vercel.app
 
 ## How I Solved the Problem
 

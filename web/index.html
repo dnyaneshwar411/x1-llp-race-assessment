@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library — Popular Books &amp; Catalogue</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1c2330;
+      --muted: #5b6577;
+      --border: #dfe3ea;
+      --accent: #2b6cb0;
+      --accent-solid: #2b6cb0;
+      --error-bg: #fdecec;
+      --error-border: #f3b7b7;
+      --error-text: #8f1d1d;
+      --soft-bg: #f4f6f8;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14181f;
+        --card: #1b212a;
+        --text: #e8ecf2;
+        --muted: #9aa6b8;
+        --border: #2c3542;
+        --accent: #7fb2e5;
+        --accent-solid: #2f6ea8;
+        --error-bg: #3a1d1d;
+        --error-border: #6e2f2f;
+        --error-text: #ffb4b4;
+        --soft-bg: #222a34;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      margin-bottom: 24px;
+    }
+
+    .page-head h1 {
+      font-size: 1.6rem;
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+
+    .page-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-head h2 {
+      font-size: 1.15rem;
+      margin: 0;
+    }
+
+    .status {
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      background: var(--soft-bg);
+      color: var(--muted);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .status.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    ol.book-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    li.book {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .rank {
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-solid);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .book-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .book-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .book-meta {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      overflow-wrap: anywhere;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.num,
+    th.num {
+      width: 52px;
+      color: var(--muted);
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pagination .page-info {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .pagination .buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pagination button {
+      font: inherit;
+      font-size: 0.85rem;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: var(--soft-bg);
+    }
+
+    .pagination button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .pagination button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    noscript p {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <header class="page-head">
+      <h1>Library Dashboard</h1>
+      <p>Live data from Supabase — popular books via an Edge Function, full catalogue via the REST API.</p>
+    </header>
+
+    <noscript>
+      <p>JavaScript is disabled. Enable JavaScript to load data from Supabase.</p>
+    </noscript>
+
+    <section class="card" aria-labelledby="popular-heading">
+      <div class="card-head">
+        <h2 id="popular-heading">Popular Books</h2>
+      </div>
+      <div id="popular-status" class="status" role="status" aria-live="polite">Loading popular books…</div>
+      <ol id="popular-list" class="book-list" hidden></ol>
+    </section>
+
+    <section class="card" aria-labelledby="catalogue-heading">
+      <div class="card-head">
+        <h2 id="catalogue-heading">Book Catalogue</h2>
+      </div>
+
+      <form id="catalogue-controls" class="controls" autocomplete="off">
+        <div class="field">
+          <label for="search-query">Search title</label>
+          <input type="search" id="search-query" name="query" placeholder="e.g. suitable boy">
+        </div>
+        <div class="field">
+          <label for="year-gte">Published on/after</label>
+          <input type="date" id="year-gte" name="publishedYearGte">
+        </div>
+        <div class="field">
+          <label for="year-lte">Published on/before</label>
+          <input type="date" id="year-lte" name="publishedYearLte">
+        </div>
+        <div class="field">
+          <label for="limit">Per page</label>
+          <select id="limit" name="limit">
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </form>
+
+      <div id="catalogue-status" class="status" role="status" aria-live="polite">Loading book catalogue…</div>
+
+      <div id="catalogue-wrap" class="table-wrap" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th class="num" scope="col">#</th>
+              <th scope="col">Title</th>
+              <th scope="col">Author</th>
+              <th scope="col">Published</th>
+            </tr>
+          </thead>
+          <tbody id="catalogue-body"></tbody>
+        </table>
+      </div>
+
+      <div id="catalogue-pagination" class="pagination" hidden>
+        <span id="page-info" class="page-info">Page 1</span>
+        <div class="buttons">
+          <button type="button" id="prev-page" disabled>Previous</button>
+          <button type="button" id="next-page" disabled>Next</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <script>
+    /** UI CLASS */
+    class UI {
+      static dom = {
+        popularStatus: document.getElementById('popular-status'),
+        popularList: document.getElementById('popular-list'),
+        catalogueStatus: document.getElementById('catalogue-status'),
+        catalogueBody: document.getElementById('catalogue-body'),
+        catalogueWrap: document.getElementById('catalogue-wrap'),
+        cataloguePagination: document.getElementById('catalogue-pagination'),
+        pageInfo: document.getElementById('page-info'),
+        prevPage: document.getElementById('prev-page'),
+        nextPage: document.getElementById('next-page')
+      };
+
+      static showStatus(node, text, isError = false) {
+        node.hidden = false;
+        node.className = 'status' + (isError ? ' error' : '');
+        node.textContent = text;
+      }
+
+      static hideStatus(node) {
+        node.hidden = true;
+        node.className = 'status';
+        node.textContent = '';
+      }
+
+      static el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = String(text);
+        return node;
+      }
+
+      static showLoading(section) {
+        if (section === 'popular') {
+          UI.dom.popularList.hidden = true;
+          UI.dom.popularList.replaceChildren();
+          UI.showStatus(UI.dom.popularStatus, 'Loading popular books…');
+        }
+        if (section === 'catalogue') {
+          UI.dom.catalogueWrap.hidden = true;
+          UI.dom.catalogueBody.replaceChildren();
+          UI.dom.prevPage.disabled = true;
+          UI.dom.nextPage.disabled = true;
+          UI.showStatus(UI.dom.catalogueStatus, 'Loading book catalogue…');
+        }
+      }
+
+      static showError(section, message) {
+        if (section === 'popular') {
+          UI.dom.popularList.hidden = true;
+          UI.showStatus(UI.dom.popularStatus, message, true);
+        }
+        if (section === 'catalogue') {
+          UI.dom.catalogueWrap.hidden = true;
+          UI.dom.cataloguePagination.hidden = true;
+          UI.showStatus(UI.dom.catalogueStatus, message, true);
+        }
+      }
+
+      static renderPopular(books) {
+        UI.dom.popularList.replaceChildren();
+
+        if (!Array.isArray(books) || books.length === 0) {
+          UI.dom.popularList.hidden = true;
+          UI.showStatus(UI.dom.popularStatus, 'No popular books available.');
+          return;
+        }
+
+        UI.hideStatus(UI.dom.popularStatus);
+
+        books.slice(0, 3).forEach((book, i) => {
+          const li = UI.el('li', 'book');
+          li.appendChild(UI.el('span', 'rank', String(i + 1)));
+
+          const main = UI.el('div', 'book-main');
+          main.appendChild(UI.el('h3', 'book-title', book.title || 'Untitled'));
+
+          const bits = [];
+          if (book.author) bits.push(`by ${book.author}`);
+          if (book.published_year) bits.push(`Published ${book.published_year}`);
+          main.appendChild(UI.el('p', 'book-meta', bits.join(' · ') || 'Details not provided'));
+
+          li.appendChild(main);
+
+          if (book.borrow_count != null) {
+            li.appendChild(UI.el('span', 'badge',
+              `${Number(book.borrow_count).toLocaleString()} borrows`));
+          }
+
+          UI.dom.popularList.appendChild(li);
+        });
+
+        UI.dom.popularList.hidden = false;
+      }
+
+      static renderCatalogue(books) {
+        UI.dom.catalogueBody.replaceChildren();
+
+        if (!Array.isArray(books) || books.length === 0) {
+          UI.dom.catalogueWrap.hidden = true;
+          UI.dom.cataloguePagination.hidden = true;
+          UI.showStatus(UI.dom.catalogueStatus, 'No books match the current filters.');
+          return;
+        }
+
+        UI.hideStatus(UI.dom.catalogueStatus);
+
+        const frag = document.createDocumentFragment();
+        books.forEach((book, i) => {
+          const row = document.createElement('tr');
+          row.appendChild(UI.el('td', 'num', String(i + 1)));
+          row.appendChild(UI.el('td', '', book.title || 'Untitled'));
+          row.appendChild(UI.el('td', '', book.author || '—'));
+          row.appendChild(UI.el('td', '', book.published_year || '—'));
+          frag.appendChild(row);
+        });
+
+        UI.dom.catalogueBody.appendChild(frag);
+        UI.dom.catalogueWrap.hidden = false;
+      }
+
+      static renderPagination({ page, totalPages, canPrev, canNext }) {
+        UI.dom.pageInfo.textContent = totalPages != null
+          ? `Page ${page} of ${totalPages}`
+          : `Page ${page}`;
+        UI.dom.prevPage.disabled = !canPrev;
+        UI.dom.nextPage.disabled = !canNext;
+        UI.dom.cataloguePagination.hidden = false;
+      }
+
+      static hidePagination() {
+        UI.dom.cataloguePagination.hidden = true;
+      }
+
+      static getCatalogueParams() {
+        const q = (document.getElementById('search-query').value || '').trim();
+        const gteRaw = document.getElementById('year-gte').value;
+        const lteRaw = document.getElementById('year-lte').value;
+        const limit = Number(document.getElementById('limit').value) || 10;
+
+        const gte = gteRaw ? Number(gteRaw.slice(0, 4)) : null;
+        const lte = lteRaw ? Number(lteRaw.slice(0, 4)) : null;
+
+        return { query: q, publishedYearGte: gte, publishedYearLte: lte, limit };
+      }
+
+      static bindCatalogueControls({ onChange, onPrev, onNext }) {
+        const form = document.getElementById('catalogue-controls');
+        const search = document.getElementById('search-query');
+        const limit = document.getElementById('limit');
+        const gte = document.getElementById('year-gte');
+        const lte = document.getElementById('year-lte');
+
+        let timer;
+        search.addEventListener('input', () => {
+          clearTimeout(timer);
+          timer = setTimeout(onChange, 300);
+        });
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          clearTimeout(timer);
+          onChange();
+        });
+        limit.addEventListener('change', onChange);
+        gte.addEventListener('change', onChange);
+        lte.addEventListener('change', onChange);
+
+        UI.dom.prevPage.addEventListener('click', onPrev);
+        UI.dom.nextPage.addEventListener('click', onNext);
+      }
+    }
+
+    /** FETCHING CLASS */
+    class BookAPI {
+      static BASE_URL = 'https://uwoeyqjbbvkungddrugk.supabase.co';
+      static ENDPOINTS = {
+        'popular-books': '/functions/v1/popular-books',
+        'catalogue': '/functions/v1/catalogue'
+      };
+
+      static buildUrl(endpointKey, params = {}) {
+        const path = BookAPI.ENDPOINTS[endpointKey];
+        if (!path) throw new Error(`Unknown endpoint key: "${endpointKey}"`);
+
+        const url = new URL(BookAPI.BASE_URL.replace(/\/+$/, '') + path);
+        for (const [key, value] of Object.entries(params)) {
+          if (value === undefined || value === null || value === '') continue;
+          url.searchParams.set(key, value);
+        }
+        return url.toString();
+      }
+
+      static async fetchJson(url) {
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!response.ok) {
+          const body = await response.text();
+          throw new Error(`HTTP ${response.status}: ${body.slice(0, 300)}`);
+        }
+        return response.json();
+      }
+
+      static async fetchPopularBooks() {
+        const data = await BookAPI.fetchJson(BookAPI.buildUrl('popular-books'));
+        return data.popular_books;
+      }
+
+      static async fetchCatalogue(options = {}) {
+        const { query, name, publishedYearGte, publishedYearLte, page, limit } = options;
+
+        const params = {};
+
+        const effectiveQuery =
+          (query && query.trim()) || (name && name.trim()) || '';
+        if (effectiveQuery) params.query = effectiveQuery;
+
+        if (publishedYearGte != null && publishedYearLte != null && publishedYearGte > publishedYearLte) {
+          throw new Error('Published year lower bound must be ≤ upper bound');
+        }
+        if (publishedYearGte != null) params['published_year[$gte]'] = publishedYearGte;
+        if (publishedYearLte != null) params['published_year[$lte]'] = publishedYearLte;
+
+        if (page != null) {
+          if (!Number.isInteger(page) || page < 1) {
+            throw new Error('page must be an integer ≥ 1');
+          }
+          params.page = page;
+        }
+
+        if (limit != null) {
+          if (![10, 20, 50].includes(limit)) {
+            throw new Error('limit must be one of 10, 20, or 50');
+          }
+          params.limit = limit;
+        }
+
+        const data = await BookAPI.fetchJson(BookAPI.buildUrl('catalogue', params));
+        return {
+          books: Array.isArray(data.books) ? data.books : [],
+          pagination: data.pagination || {}
+        };
+      }
+    }
+
+
+    /** EVERYTHING RELATED TO FETCHING AND UI UPDATES */
+    async function main() {
+      UI.showLoading('popular');
+      try {
+        const books = await BookAPI.fetchPopularBooks();
+        UI.renderPopular(books);
+      } catch (err) {
+        UI.showError('popular', err.message);
+      }
+
+      let currentPage = 1;
+      let requestSeq = 0;
+
+      function computeFlags(pagination, books, limit, page) {
+        const p = pagination || {};
+
+        let totalPages = p.total_pages ?? p.last_page ?? null;
+        if (totalPages == null && p.total != null && p.limit != null) {
+          totalPages = Math.ceil(p.total / p.limit) || 1;
+        }
+
+        let canPrev;
+        if (typeof p.has_previous === 'boolean') canPrev = p.has_previous;
+        else if (p.current_page != null) canPrev = p.current_page > 1;
+        else if (p.page != null) canPrev = p.page > 1;
+        else canPrev = page > 1;
+
+        let canNext;
+        if (typeof p.has_next === 'boolean') canNext = p.has_next;
+        else if (totalPages != null) canNext = page < totalPages;
+        else if (p.total != null && p.limit != null) canNext = page * p.limit < p.total;
+        else canNext = books.length === limit;
+
+        return { canPrev, canNext, totalPages };
+      }
+
+      async function loadCatalogue() {
+        const myId = ++requestSeq;
+        const params = UI.getCatalogueParams();
+
+        UI.showLoading('catalogue');
+
+        try {
+          const { books, pagination } = await BookAPI.fetchCatalogue({
+            ...params,
+            page: currentPage
+          });
+          if (myId !== requestSeq) return;
+
+          UI.renderCatalogue(books);
+
+          const flags = computeFlags(pagination, books, params.limit, currentPage);
+          const singlePage =
+            !flags.canPrev &&
+            !flags.canNext &&
+            (flags.totalPages == null || flags.totalPages <= 1);
+
+          if (singlePage || books.length === 0) {
+            UI.hidePagination();
+          } else {
+            UI.renderPagination({
+              page: currentPage,
+              totalPages: flags.totalPages,
+              canPrev: flags.canPrev,
+              canNext: flags.canNext
+            });
+          }
+        } catch (err) {
+          if (myId !== requestSeq) return;
+          UI.showError('catalogue', err.message);
+        }
+      }
+
+      UI.bindCatalogueControls({
+        onChange: () => {
+          currentPage = 1;
+          loadCatalogue();
+        },
+        onPrev: () => {
+          if (currentPage > 1) {
+            currentPage -= 1;
+            loadCatalogue();
+          }
+        },
+        onNext: () => {
+          currentPage += 1;
+          loadCatalogue();
+        }
+      });
+
+      loadCatalogue();
+    }
+
+    main()
+  </script>
+</body>
+
+</html>
